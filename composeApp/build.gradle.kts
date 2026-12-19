@@ -75,15 +75,36 @@ sqldelight {
 
 compose.desktop {
     application {
-        mainClass = "com.darekbx.geo_planner_kmp.MainKt"
+        mainClass = "com.darekbx.geoplanner.kmp.MainKt"
 
         nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
+
+            targetFormats(
+                TargetFormat.Dmg,
+                TargetFormat.Msi,
+                TargetFormat.Deb,
+                TargetFormat.Rpm
+            )
+
+            modules(
+                "java.sql",
+                "java.naming",
+                "jdk.unsupported"
+            )
+
             packageName = "com.darekbx.geo_planner_kmp"
             packageVersion = "1.0.1"
 
             macOS {
                 iconFile.set(project.file("src/jvmMain/resources/bike_565350.icns"))
+            }
+
+            linux {
+                packageName = "GeoPlanner"
+                debMaintainer = "your@email.com"
+                menuGroup = "Office"
+                appCategory = "Office"
+                iconFile.set(project.file("src/jvmMain/resources/bike.png"))
             }
         }
     }

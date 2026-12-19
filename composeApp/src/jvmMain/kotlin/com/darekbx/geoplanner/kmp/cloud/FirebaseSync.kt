@@ -53,32 +53,32 @@ class FirebaseSync(
 
         // 7. Save tracks and points
         log("Saving tracks to database...")
-        tracks
-            .forEachIndexed { index, track ->
-                appDatabaseQueries
-                    .insertTrack(
-                        track.localId.toLong(),
-                        track.label,
-                        track.startTimestamp,
-                        track.endTimestamp,
-                        track.distance
-                    )
-                    .await()
-                track.points.forEach { point ->
+        appDatabaseQueries.transaction() {
+            tracks
+                .forEachIndexed { index, track ->
                     appDatabaseQueries
-                        .insertPoint(
+                        .insertTrack(
                             track.localId.toLong(),
-                            point.timestamp,
-                            point.latitude,
-                            point.longitude,
-                            point.speed,
-                            point.altitude
+                            track.label,
+                            track.startTimestamp,
+                            track.endTimestamp,
+                            track.distance
                         )
-                        .await()
-                    progress(index / tracks.size.toFloat())
+                    track.points.forEach { point ->
+                        appDatabaseQueries
+                            .insertPoint(
+                                track.localId.toLong(),
+                                point.timestamp,
+                                point.latitude,
+                                point.longitude,
+                                point.speed,
+                                point.altitude
+                            )
+                        progress(index / tracks.size.toFloat())
+                    }
                 }
-            }
-            .also { log("Saved ${tracks.size} tracks and points") }
+                .also { log("Saved ${tracks.size} tracks and points") }
+        }
 
         log("Sync completed")
     }
